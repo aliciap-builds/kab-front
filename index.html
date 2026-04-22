@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KABSC | Smart Routing Logic Documentation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    </script>
+    <style>
+        .mermaid { display: flex; justify-content: center; margin-top: 2rem; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans leading-normal">
+
+    <header class="bg-slate-800 text-white py-12 px-6 shadow-md">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-3xl font-bold mb-2">System Architecture: Calendly Routing Engine</h1>
+            <p class="text-slate-300 text-lg">Logic documentation for Kim's Auto Body (KABSC) multi-location service funnel.</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto py-10 px-6">
+        
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold border-b-2 border-slate-200 pb-2 mb-6">Flowchart Visualization</h2>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 overflow-x-auto">
+                <pre class="mermaid">
+graph TD
+    classDef page fill:#eef2ff,stroke:#6366f1,stroke-width:2px;
+    classDef note fill:#fff7ed,stroke:#fb923c,stroke-width:1px;
+
+    Start((User Starts Form)) --> Q1{Insurance?}
+    
+    Q1 -- No/Not Sure --> Q2{Has Estimate?}
+    Q1 -- Yes --> Q3{Insurer?}
+
+    %% Branch: No Insurance
+    Q2 -- No --> Q4{Location?}
+    Q4 -- Cupertino --> L4(Cupertino Consultations):::page
+    Q4 -- Santa Clara --> L5(Santa Clara Consultations):::page
+    Q4 -- No Preference --> Q5{Appt Type?}
+    Q5 -- In Person --> L6(In-Person Consultations):::page
+    Q5 -- Phone --> L7(Phone Consultations):::page
+    Q5 -- No Preference --> L1(All Consultations):::page
+    Q2 -- Yes --> L3(Santa Clara Upload):::page
+
+    %% Branch: Specific Insurers
+    Q3 -- Specific* --> Q6{Has Estimate?}
+    Q6 -- No --> Q7{Location?}
+    Q7 -- No Preference --> L8(Phone Consultations):::page
+    Q7 -- Cupertino --> L9(Cupertino Phone Link):::page
+    Q7 -- Santa Clara --> L10(Santa Clara Phone Link):::page
+    Q6 -- Yes --> L1
+
+    %% Branch: Other Insurers
+    Q3 -- Other --> Q8{Has Estimate?}
+    Q8 -- No --> R11[Proceed with Insurance Message]:::note
+    Q8 -- Yes --> L1
+                </pre>
+            </div>
+            <p class="text-sm text-gray-500 mt-4 italic">*Specific = Tokio Marine, AAA, State Farm, or Tesla Insurance</p>
+        </section>
+
+        <section>
+            <h2 class="text-2xl font-semibold border-b-2 border-slate-200 pb-2 mb-6">Routing Rule Ledger</h2>
+            <div class="space-y-4">
+                <div class="p-4 bg-white rounded-lg border-l-4 border-indigo-500 shadow-sm hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-indigo-700">Rule 1: General Intake</h3>
+                    <p class="text-sm text-gray-600">If <strong>No Insurance</strong> + <strong>No Estimate</strong> + <strong>No Preference</strong> → <a href="https://kabsc.com/all-consultations" class="text-blue-600 underline">All Consultations</a></p>
+                </div>
+                <div class="p-4 bg-white rounded-lg border-l-4 border-indigo-500 shadow-sm">
+                    <h3 class="font-bold text-indigo-700">Rule 2 & 3: Estimate Uploads</h3>
+                    <p class="text-sm text-gray-600">If <strong>Estimate = Yes</strong> → Direct to location-specific upload pages (Cupertino vs Santa Clara).</p>
+                </div>
+                <div class="p-4 bg-orange-50 rounded-lg border-l-4 border-orange-500 shadow-sm">
+                    <h3 class="font-bold text-orange-700">Rule 11: Manual Exception</h3>
+                    <p class="text-sm text-gray-600 italic">"Considering your situation, it would be best for you to obtain an insurance estimate first..."</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center py-10 text-gray-400 text-sm">
+        &copy; 2026 | Technical Architecture Documentation
+    </footer>
+
+</body>
+</html>
